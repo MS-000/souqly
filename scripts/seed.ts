@@ -139,15 +139,29 @@ const PRODUCTS: P[] = [
   { shop: "cafe.delices", cat: "maison", title: "Coffret ustensiles cuisine", price: 4900, stock: 12, images: [img("1556909114-f6e7ad7d3136")], desc: "Set de 8 ustensiles en bois et silicone.", tags: ["cuisine"] },
 ];
 
+/**
+ * `--if-empty` (used by the Vercel build when SEED_DEMO_DATA=true): only seeds a database that has
+ * no users yet, so it never wipes real data, and never fails the build.
+ */
+const IF_EMPTY = process.argv.includes("--if-empty");
+
 async function main() {
   loadEnv();
+  if (IF_EMPTY && process.env.SEED_DEMO_DATA !== "true") return;
   const uri = process.env.MONGODB_URI;
-  if (!uri) throw new Error("MONGODB_URI missing (copy .env.example to .env.local)");
+  if (!uri) {
+    if (IF_EMPTY) return console.warn("[seed] MONGODB_URI not set, skipping demo data.");
+    throw new Error("MONGODB_URI missing (copy .env.example to .env.local)");
+  }
   const isLocal = /^mongodb:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//.test(uri);
-  if (!isLocal && process.env.SEED_ALLOW_REMOTE !== "true") {
+  if (!IF_EMPTY && !isLocal && process.env.SEED_ALLOW_REMOTE !== "true") {
     throw new Error("Refusing to reset a remote database. Re-run with SEED_ALLOW_REMOTE=true if you really mean to wipe it.");
   }
-  await mongoose.connect(uri);
+  await mongoose.connect(uri, { serverSelectionTimeoutMS: 15000 });
+  if (IF_EMPTY && (await User.estimatedDocumentCount()) > 0) {
+    console.log("[seed] Database already has data, skipping demo data.");
+    return mongoose.disconnect();
+  }
   console.log(`Seeding ${mongoose.connection.name}…`);
 
   const models = [Cart, Category, Comment, Conversation, Follow, Like, Message, Notification, Order, Post, Product, Review, SavedPost, Shop, Transaction, User, Wallet] as unknown as mongoose.Model<unknown>[];
@@ -443,5 +457,6 @@ async function main() {
 main().catch(async (error) => {
   console.error(error);
   await mongoose.disconnect();
-  process.exit(1);
+  // A seeding problem must not block a deployment.
+  process.exit(IF_EMPTY ? 0 : 1);
 });

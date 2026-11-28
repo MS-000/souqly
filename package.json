@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "seed": "tsx scripts/seed.ts"
+    "seed": "tsx scripts/seed.ts",
+    "vercel-build": "tsx scripts/seed.ts --if-empty && next build"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.2",

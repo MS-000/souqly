@@ -20,11 +20,6 @@ export const env = {
   get mongoUri() {
     return required("MONGODB_URI");
   },
-  get authSecret() {
-    const secret = required("AUTH_SECRET");
-    if (secret.length < 32) throw new Error("AUTH_SECRET must be at least 32 characters");
-    return secret;
-  },
   appUrl: resolveAppUrl(),
   commissionRate: Math.min(Math.max(Number(process.env.PLATFORM_COMMISSION_RATE ?? 0.05), 0), 0.5),
   cloudinary: {
