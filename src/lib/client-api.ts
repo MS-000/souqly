@@ -1,3 +1,5 @@
+import { MAX_UPLOAD_BYTES, uploadKind } from "./upload-rules";
+
 export class ClientApiError extends Error {
   constructor(
     message: string,
@@ -31,8 +33,37 @@ export function errorMessage(error: unknown) {
   return error instanceof Error ? error.message : "errors.generic";
 }
 
-export async function uploadFile(file: File) {
+type Uploaded = { url: string; kind: "image" | "video"; poster?: string };
+
+let uploadMode: Promise<"blob" | "server"> | null = null;
+const getUploadMode = () =>
+  (uploadMode ??= api<{ mode: "blob" | "server" }>("/api/upload")
+    .then((r) => r.mode)
+    .catch(() => "server" as const));
+
+/** Uploads a file directly to Vercel Blob when it is configured, otherwise through /api/upload. */
+export async function uploadFile(file: File): Promise<Uploaded> {
+  const kind = uploadKind(file.type);
+  if (!kind) throw new ClientApiError("errors.fileFormat", 415);
+  if (file.size > MAX_UPLOAD_BYTES[kind]) throw new ClientApiError("errors.fileTooLargeLimits", 413);
+
+  if ((await getUploadMode()) === "blob") {
+    const { upload } = await import("@vercel/blob/client");
+    const ext = file.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "bin";
+    try {
+      const blob = await upload(`souqly/${kind}.${ext}`, file, {
+        access: "public",
+        handleUploadUrl: "/api/upload/blob",
+        contentType: file.type,
+        multipart: file.size > 5 * 1024 * 1024,
+      });
+      return { url: blob.url, kind };
+    } catch (error) {
+      throw new ClientApiError(error instanceof Error && error.message ? error.message : "errors.mediaUpload", 502);
+    }
+  }
+
   const form = new FormData();
   form.append("file", file);
-  return api<{ url: string; kind: "image" | "video"; poster?: string }>("/api/upload", { method: "POST", body: form });
+  return api<Uploaded>("/api/upload", { method: "POST", body: form });
 }

@@ -41,14 +41,32 @@ Demo accounts (password `demo1234`):
 |---|---|---|
 | `MONGODB_URI` | yes | MongoDB connection string |
 | `AUTH_SECRET` | yes | Session signing key (≥ 32 random chars) |
-| `APP_URL` | yes | Public URL, used in password-reset links |
-| `CLOUDINARY_CLOUD_NAME` / `_API_KEY` / `_API_SECRET` | no | Enables Cloudinary uploads. Without them, files go to `./uploads` and are served by `/api/media/*` |
+| `APP_URL` | locally | Public URL, used in password-reset links. Detected automatically on Vercel |
+| `BLOB_READ_WRITE_TOKEN` | on Vercel | Set automatically when a Vercel Blob store is connected; uploads then go straight from the browser to Blob |
+| `CLOUDINARY_CLOUD_NAME` / `_API_KEY` / `_API_SECRET` | no | Alternative upload backend. Without Blob or Cloudinary, files go to `./uploads` (local only) |
 | `RESEND_API_KEY`, `MAIL_FROM` | no | Sends password-reset emails. Without them, the link is printed to the server console (and shown on screen in development) |
+| `ALLOW_DEMO_WALLET` | no | `true` keeps the wallet's "simulate confirmation" button on a deployed demo |
 | `PLATFORM_COMMISSION_RATE` | no | Marketplace commission on completed orders (default `0.05`) |
 
 ## Scripts
 
 `dev`, `build`, `start`, `lint` (ESLint), `typecheck` (tsc), `seed`.
+
+## Deploying to Vercel
+
+1. **Database:** create a MongoDB Atlas cluster (directly, or from the Vercel project's *Storage* tab, which adds `MONGODB_URI` for you). Allow access from anywhere (`0.0.0.0/0`), since Vercel functions have no fixed IP.
+2. **Project:** import the GitHub repository in Vercel. The framework (Next.js) is detected; no build settings are needed.
+3. **Storage:** in the project's *Storage* tab, create a **Blob** store and connect it to the project (this adds `BLOB_READ_WRITE_TOKEN`).
+4. **Variables:** add `AUTH_SECRET` (a long random string) and, if not added by the integration, `MONGODB_URI`. Optionally `ALLOW_DEMO_WALLET=true`.
+5. **Deploy**, then load the demo data once from your machine:
+
+   ```powershell
+   $env:MONGODB_URI="<Atlas connection string>"; $env:SEED_ALLOW_REMOTE="true"; npm run seed
+   ```
+
+   The seed resets the target database; it refuses to touch a non-local database unless `SEED_ALLOW_REMOTE=true`.
+
+Before sharing the site publicly, change or remove the demo accounts (their password is in this README).
 
 ## Project layout
 

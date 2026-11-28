@@ -143,6 +143,10 @@ async function main() {
   loadEnv();
   const uri = process.env.MONGODB_URI;
   if (!uri) throw new Error("MONGODB_URI missing (copy .env.example to .env.local)");
+  const isLocal = /^mongodb:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//.test(uri);
+  if (!isLocal && process.env.SEED_ALLOW_REMOTE !== "true") {
+    throw new Error("Refusing to reset a remote database. Re-run with SEED_ALLOW_REMOTE=true if you really mean to wipe it.");
+  }
   await mongoose.connect(uri);
   console.log(`Seeding ${mongoose.connection.name}…`);
 

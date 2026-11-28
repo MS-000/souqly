@@ -1,6 +1,7 @@
 import { Page } from "@/components/layout/page";
 import { WalletView } from "@/components/wallet/wallet-view";
 import { requirePageUser } from "@/lib/auth/session";
+import { env } from "@/lib/env";
 import { getSellerStats } from "@/server/services/seller.service";
 import { getWallet, listTransactions } from "@/server/services/wallet.service";
 import { titled } from "@/i18n/metadata";
@@ -22,7 +23,7 @@ export default async function WalletPage() {
         wallet={wallet}
         initialTransactions={transactions}
         earnings={stats ? { revenue: stats.revenue, commission: stats.commission, net: stats.netRevenue, pipeline: stats.pipelineRevenue } : null}
-        isProd={process.env.NODE_ENV === "production"}
+        demoWallet={env.demoWallet}
       />
     </Page>
   );

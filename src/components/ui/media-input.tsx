@@ -11,6 +11,7 @@ const IMAGE_TYPES = "image/jpeg,image/png,image/webp";
 const VIDEO_TYPES = "video/mp4,video/webm,video/quicktime";
 
 function useUploader(onError: (msg: string) => void) {
+  const { tx } = useI18n();
   const [uploading, setUploading] = useState(0);
   const upload = async (files: File[]) => {
     setUploading((n) => n + files.length);
@@ -19,7 +20,7 @@ function useUploader(onError: (msg: string) => void) {
       try {
         results.push(await uploadFile(file));
       } catch (e) {
-        onError(`${file.name} : ${errorMessage(e)}`);
+        onError(`${file.name}: ${tx(errorMessage(e))}`);
       } finally {
         setUploading((n) => n - 1);
       }

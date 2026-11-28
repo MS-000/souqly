@@ -235,6 +235,7 @@ export const ar: Messages = {
     noFile: "لم يتم استلام أي ملف",
     fileFormat: "صيغة غير مدعومة (JPG، PNG، WEBP، MP4، WEBM، MOV)",
     fileTooLarge: "الملف كبير جدًا (الحد الأقصى {max} ميغابايت)",
+    fileTooLargeLimits: "الملف كبير جدًا (الصور حتى 8 ميغابايت، الفيديو حتى 60 ميغابايت)",
     fileMismatch: "محتوى الملف لا يطابق نوعه",
     mediaUpload: "فشل الرفع إلى خدمة الوسائط",
     productGone: "هذا المنتج لم يعد متوفرًا",

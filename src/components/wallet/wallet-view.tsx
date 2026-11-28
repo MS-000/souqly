@@ -28,7 +28,7 @@ const STATUS_TONE: Record<Transaction["status"], "warning" | "success" | "neutra
 
 type Earnings = { revenue: number; commission: number; net: number; pipeline: number } | null;
 
-export function WalletView({ wallet, initialTransactions, earnings, isProd }: { wallet: Wallet; initialTransactions: Paginated<Transaction>; earnings: Earnings; isProd: boolean }) {
+export function WalletView({ wallet, initialTransactions, earnings, demoWallet }: { wallet: Wallet; initialTransactions: Paginated<Transaction>; earnings: Earnings; demoWallet: boolean }) {
   const router = useRouter();
   const { toast } = useApp();
   const { t, tx: translate, f } = useI18n();
@@ -144,7 +144,7 @@ export function WalletView({ wallet, initialTransactions, earnings, isProd }: { 
                 </div>
                 {tx.status === "pending" ? (
                   <div className="flex w-full justify-end gap-2 sm:w-auto">
-                    {tx.type === "topup" && !isProd ? (
+                    {tx.type === "topup" && demoWallet ? (
                       <Button size="sm" variant="outline" loading={busy === tx._id} onClick={() => act(tx, "confirm_mock")}>
                         {t("wallet.simulate")}
                       </Button>

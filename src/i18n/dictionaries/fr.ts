@@ -234,6 +234,7 @@ export const fr = {
     noFile: "Aucun fichier reçu",
     fileFormat: "Format non pris en charge (JPG, PNG, WEBP, MP4, WEBM, MOV)",
     fileTooLarge: "Fichier trop volumineux (max {max} Mo)",
+    fileTooLargeLimits: "Fichier trop volumineux (images 8 Mo, vidéos 60 Mo maximum)",
     fileMismatch: "Le contenu du fichier ne correspond pas à son type",
     mediaUpload: "Échec de l'envoi vers le service média",
     productGone: "Ce produit n'est plus disponible",

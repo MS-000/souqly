@@ -1,7 +1,11 @@
 import { route, ApiError } from "@/lib/api";
 import { requireUser } from "@/lib/auth/session";
+import { env } from "@/lib/env";
 import { rateLimit } from "@/lib/rate-limit";
 import { storeUpload } from "@/lib/storage";
+
+/** Tells the browser how to upload: directly to Vercel Blob, or through this route. */
+export const GET = route(async () => ({ mode: env.blobEnabled ? "blob" : "server" }));
 
 export const POST = route(async (req) => {
   const me = await requireUser();

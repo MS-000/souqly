@@ -11,8 +11,8 @@ export const PATCH = route<{ id: string }>(async (req, { id }) => {
   assertObjectId(id);
   const { action } = await parseBody(req, schema);
   if (action === "confirm_mock") {
-    // The mock confirmation stands in for a payment provider callback and is disabled in production.
-    if (env.isProd) throw new ApiError(403, "errors.mockDisabled");
+    // The mock confirmation stands in for a payment provider callback; off in production unless ALLOW_DEMO_WALLET=true.
+    if (!env.demoWallet) throw new ApiError(403, "errors.mockDisabled");
     return { transaction: await confirmMockTopup(me.id, id) };
   }
   return { transaction: await cancelTransaction(me.id, id) };
